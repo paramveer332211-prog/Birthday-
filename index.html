@@ -1,0 +1,119 @@
+<!doctype html>
+
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Special Wish — For Your Friend</title>
+  <style>
+    :root{--bg:#0f1724;--card:#0b1220;--accent:#ef4444;--text:#e6eef8}
+    *{box-sizing:border-box;font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial}
+    body{margin:0;background:linear-gradient(180deg,#071024 0%, #081329 100%);color:var(--text);display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
+    .wrap{width:100%;max-width:820px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:14px;padding:22px;border:1px solid rgba(255,255,255,0.04);box-shadow:0 8px 30px rgba(2,6,23,0.6)}
+    header{display:flex;align-items:center;gap:16px}
+    .logo{width:64px;height:64px;border-radius:10px;background:linear-gradient(135deg,#ef4444,#f97316);display:flex;align-items:center;justify-content:center;font-weight:700}
+    h1{margin:0;font-size:20px}
+    p.lead{margin:6px 0 18px;color:rgba(230,238,248,0.9);font-size:14px}
+    .notice{background:rgba(255,255,255,0.02);padding:12px;border-radius:8px;margin-bottom:14px;font-size:13px}
+    .hidden-msg{display:none}
+    .card{background:var(--card);padding:16px;border-radius:10px;margin-top:12px}
+    .wish{font-size:18px;margin:8px 0}
+    .photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:12px}
+    .photos img{width:100%;height:120px;object-fit:cover;border-radius:8px;border:1px solid rgba(255,255,255,0.03)}
+    .footer{margin-top:14px;font-size:13px;color:rgba(230,238,248,0.7)}
+    .btn{display:inline-block;padding:10px 14px;border-radius:8px;background:linear-gradient(90deg,var(--accent),#f97316);color:white;text-decoration:none}
+    .lock{font-weight:700;color:#ffdcdc}
+    @media (max-width:420px){.wrap{padding:14px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo">❤️</div>
+      <div>
+        <h1>Special Wish for (Friend's Name)</h1>
+        <p class="lead">Yeh website sirf tabhi khulegi jab aap QR scan karke aayi ho. (English wali Hindi style)</p>
+      </div>
+    </header><div id="content" class="card hidden-msg">
+  <div class="wish" id="wishText">Loading wish...</div>
+  <div class="photos" id="photos">
+    <!-- Replace src with your friend's photos (jpg/png) -->
+    <img src="photos/photo1.jpg" alt="photo1" />
+    <img src="photos/photo2.jpg" alt="photo2" />
+    <img src="photos/photo3.jpg" alt="photo3" />
+    <img src="photos/photo4.jpg" alt="photo4" />
+  </div>
+  <div class="footer">Sent with ❤️ — From: <strong>(Your Name)</strong></div>
+</div>
+
+<div id="lock" class="card">
+  <div class="notice">
+    <div style="font-weight:700">Access Restricted</div>
+    <div style="margin-top:6px">Is page ko directly kholna allowed nahi. Sirf QR se aaye hue log hi wish dekh sakte hain.</div>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+    <div>
+      <div style="font-size:13px;margin-bottom:6px">Instructions:</div>
+      <ol style="padding-left:18px;margin:0;font-size:13px">
+        <li>Host this file on any hosting (GitHub Pages / Netlify / Vercel / Firebase hosting).</li>
+        <li>Create a QR that points to the hosted URL with a secret token: <code>?t=SECRET_TOKEN</code>.</li>
+        <li>Replace SECRET_TOKEN below with your own secret and put same secret in the QR.
+        </li>
+      </ol>
+    </div>
+    <div style="margin-left:auto;text-align:right">
+      <div style="font-size:12px">Example token (change this):</div>
+      <div class="lock" style="margin-top:6px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,0.02);display:inline-block" id="exampleToken">friend12345</div>
+    </div>
+  </div>
+
+  <div style="margin-top:12px;font-size:13px">QR banana hai? Use any free QR generator (just put the full URL including <code>?t=YOURTOKEN</code>) and share QR to your friend.</div>
+</div>
+
+  </div>  <script>
+    // ====== CONFIG: Change these values before hosting ======
+    const SECRET = 'friend12345'; // change to a random long string for privacy
+    const WISH_TEXT = "Happy Birthday! Tumhara din mast jaye, hamesha khush raho aur har sapna poora ho — Love, (Your Name)";
+    // photos: replace with your actual image filenames after uploading
+    const PHOTO_LIST = ['photos/photo1.jpg','photos/photo2.jpg','photos/photo3.jpg','photos/photo4.jpg'];
+    // =========================================================
+
+    function getQueryParam(key){
+      const params = new URLSearchParams(window.location.search);
+      return params.get(key);
+    }
+
+    function showContent(){
+      document.getElementById('lock').style.display = 'none';
+      const c = document.getElementById('content');
+      c.style.display = 'block';
+      document.getElementById('wishText').innerText = WISH_TEXT;
+      const photos = document.getElementById('photos');
+      photos.innerHTML = '';
+      PHOTO_LIST.forEach(src => {
+        const img = document.createElement('img'); img.src = src; img.alt = '';
+        photos.appendChild(img);
+      });
+    }
+
+    function init(){
+      // show example token on page (so you know what to replace) - helpful for editing
+      document.getElementById('exampleToken').innerText = SECRET;
+
+      // === Changed: always show content directly so page opens without token ===
+      showContent();
+    } else {
+        // Not allowed — show lock. Optionally if user came without token,
+        // you could display a small QR on-screen that links to the correct URL.
+        const currentUrl = window.location.origin + window.location.pathname + '?t=' + SECRET;
+        // create QR link (we won't embed image automatically). Show small button to open correct link.
+        const btn = document.createElement('a');
+        btn.href = currentUrl; btn.innerText = 'Open via secret link'; btn.className='btn';
+        btn.target = '_self';
+        document.getElementById('lock').appendChild(document.createElement('div')).appendChild(btn);
+      }
+    }
+
+    init();
+  </script></body>
+</html>
